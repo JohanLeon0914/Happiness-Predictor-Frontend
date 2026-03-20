@@ -1,4 +1,4 @@
-// File: C:\Users\Johan\Downloads\happiness-predictor\happiness-app\src\app\layout.tsx
+// File: C:\Users\Johan\Downloads\happiness-predictor\src\app\layout.tsx
 import * as entry from '../../../src/app/layout.js'
 import type { ResolvingMetadata, ResolvingViewport } from 'next/dist/lib/metadata/types/metadata-interface.js'
 

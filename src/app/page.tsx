@@ -31,6 +31,15 @@ interface FeatureValues {
   low: number;
 }
 
+interface HistoryItem {
+  id: string;
+  name: string;
+  score: number;
+  color: string;
+  values: FeatureValues;
+  isEditing?: boolean;
+}
+
 // ─── Feature Config ───────────────────────────────────────────────────────────
 const FEATURES: {
   key: keyof FeatureValues;
@@ -289,11 +298,12 @@ export default function HappinessPredictor() {
   const [prediction, setPrediction] = useState<number | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [history, setHistory] = useState<
-    { country: string; score: number; color: string }[]
-  >([]);
+  const [history, setHistory] = useState<HistoryItem[]>([]);
   const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const [showNameDialog, setShowNameDialog] = useState(false);
+  const [comparisonName, setComparisonName] = useState("");
   const [apiStatus, setApiStatus] = useState<"idle" | "ok" | "error">("idle");
+  const [sortOrder, setSortOrder] = useState<"desc" | "asc">("desc"); // desc = más felices primero
 
   // Load CSV
   useEffect(() => {
@@ -384,12 +394,52 @@ export default function HappinessPredictor() {
 
   function handleAddToHistory() {
     if (prediction === null) return;
-    const label = selectedCountry || "Custom";
-    setHistory((prev) => [
-      { country: label, score: prediction, color: scoreColor(prediction) },
-      ...prev.slice(0, 4),
-    ]);
+    setShowNameDialog(true);
+    setComparisonName(selectedCountry || "Custom");
   }
+
+  function handleSaveComparison() {
+    if (!comparisonName.trim() || prediction === null) return;
+    
+    const newItem: HistoryItem = {
+      id: Date.now().toString(),
+      name: comparisonName.trim(),
+      score: prediction,
+      color: scoreColor(prediction),
+      values: { ...values },
+      isEditing: false
+    };
+    
+    setHistory(prev => [newItem, ...prev.slice(0, 4)]);
+    setShowNameDialog(false);
+    setComparisonName("");
+  }
+
+  function handleEditName(id: string) {
+    setHistory(prev => prev.map(item => 
+      item.id === id ? { ...item, isEditing: true } : item
+    ));
+  }
+
+  function handleSaveEdit(id: string, newName: string) {
+    setHistory(prev => prev.map(item => 
+      item.id === id ? { ...item, name: newName.trim(), isEditing: false } : item
+    ));
+  }
+
+  function handleCancelEdit(id: string) {
+    setHistory(prev => prev.map(item => 
+      item.id === id ? { ...item, isEditing: false } : item
+    ));
+  }
+
+  function toggleSortOrder() {
+    setSortOrder(prev => prev === "desc" ? "asc" : "desc");
+  }
+
+  const sortedHistory = [...history].sort((a, b) => {
+    return sortOrder === "desc" ? b.score - a.score : a.score - b.score;
+  });
 
   const countryData = countries.find((c) => c.country === selectedCountry);
 
@@ -634,12 +684,21 @@ export default function HappinessPredictor() {
           {history.length > 0 && (
             <div className="bg-ink-700/60 backdrop-blur rounded-2xl border border-ink-600/40 p-5">
               <div className="flex items-center justify-between mb-3">
-                <h2 className="font-display font-semibold text-white text-sm uppercase tracking-widest flex items-center gap-2">
-                  <span className="w-5 h-5 rounded-md bg-gold-400/20 border border-gold-400/30 flex items-center justify-center text-xs">
-                    🏆
-                  </span>
-                  Comparison
-                </h2>
+                <div className="flex items-center gap-3">
+                  <h2 className="font-display font-semibold text-white text-sm uppercase tracking-widest flex items-center gap-2">
+                    <span className="w-5 h-5 rounded-md bg-gold-400/20 border border-gold-400/30 flex items-center justify-center text-xs">
+                      🏆
+                    </span>
+                    Comparison
+                  </h2>
+                  <button
+                    onClick={toggleSortOrder}
+                    className="text-xs text-ink-300 hover:text-gold-400 transition-colors flex items-center gap-1 px-2 py-1 rounded border border-ink-500/30 hover:border-gold-400/30"
+                    title={`Sort: ${sortOrder === "desc" ? "Most happy first" : "Least happy first"}`}
+                  >
+                    {sortOrder === "desc" ? "↓" : "↑"}
+                  </button>
+                </div>
                 <button
                   onClick={() => setHistory([])}
                   className="text-xs text-ink-400 hover:text-red-400 transition-colors"
@@ -648,25 +707,56 @@ export default function HappinessPredictor() {
                 </button>
               </div>
               <div className="space-y-2">
-                {history.map((h, i) => (
-                  <div key={i} className="flex items-center gap-3 animate-slide-up">
+                {sortedHistory.map((h) => (
+                  <div key={h.id} className="flex items-center gap-3 animate-slide-up">
                     <div className="w-6 h-6 rounded-md flex items-center justify-center text-xs font-bold font-display"
                       style={{ background: `${h.color}20`, color: h.color }}>
-                      {i + 1}
+                      {sortedHistory.indexOf(h) + 1}
                     </div>
-                    <span className="text-sm text-gray-300 flex-1 truncate">{h.country}</span>
-                    <span className="font-mono text-sm font-medium" style={{ color: h.color }}>
-                      {h.score.toFixed(3)}
-                    </span>
-                    <div className="w-16 h-1 bg-ink-600/50 rounded-full overflow-hidden">
-                      <div
-                        className="h-full rounded-full"
-                        style={{
-                          width: `${((h.score - 2) / 6) * 100}%`,
-                          backgroundColor: h.color,
-                        }}
-                      />
-                    </div>
+                    {h.isEditing ? (
+                      <div className="flex items-center gap-2 flex-1">
+                        <input
+                          type="text"
+                          defaultValue={h.name}
+                          className="flex-1 bg-ink-600/50 border border-ink-500/50 rounded px-2 py-1 text-sm text-gray-200 focus:outline-none focus:border-gold-400/60"
+                          onKeyPress={(e) => {
+                            if (e.key === 'Enter') {
+                              handleSaveEdit(h.id, (e.target as HTMLInputElement).value);
+                            }
+                          }}
+                          onBlur={(e) => handleSaveEdit(h.id, (e.target as HTMLInputElement).value)}
+                          autoFocus
+                        />
+                        <button
+                          onClick={() => handleCancelEdit(h.id)}
+                          className="text-xs text-ink-400 hover:text-red-400"
+                        >
+                          ✕
+                        </button>
+                      </div>
+                    ) : (
+                      <>
+                        <span 
+                          className="text-sm text-gray-300 flex-1 truncate cursor-pointer hover:text-gold-400 transition-colors"
+                          onClick={() => handleEditName(h.id)}
+                          title="Click to edit name"
+                        >
+                          {h.name}
+                        </span>
+                        <span className="font-mono text-sm font-medium" style={{ color: h.color }}>
+                          {h.score.toFixed(3)}
+                        </span>
+                        <div className="w-16 h-1 bg-ink-600/50 rounded-full overflow-hidden">
+                          <div
+                            className="h-full rounded-full"
+                            style={{
+                              width: `${((h.score - 2) / 6) * 100}%`,
+                              backgroundColor: h.color,
+                            }}
+                          />
+                        </div>
+                      </>
+                    )}
                   </div>
                 ))}
               </div>
@@ -674,6 +764,51 @@ export default function HappinessPredictor() {
           )}
         </div>
       </div>
+
+      {/* Name Dialog Modal */}
+      {showNameDialog && (
+        <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-50 p-4">
+          <div className="bg-ink-700 border border-ink-600 rounded-2xl p-6 max-w-md w-full">
+            <h3 className="font-display font-semibold text-white text-lg mb-4">
+              Name Your Comparison
+            </h3>
+            <p className="text-sm text-ink-300 mb-4">
+              Give a name to this happiness score comparison for easy reference.
+            </p>
+            <input
+              type="text"
+              value={comparisonName}
+              onChange={(e) => setComparisonName(e.target.value)}
+              placeholder="e.g., My Custom Scenario"
+              className="w-full bg-ink-600/50 border border-ink-500/50 rounded-xl px-4 py-3 text-sm text-gray-200 font-body focus:outline-none focus:border-gold-400/60 focus:ring-1 focus:ring-gold-400/30 transition-all mb-4"
+              autoFocus
+              onKeyPress={(e) => {
+                if (e.key === 'Enter') {
+                  handleSaveComparison();
+                }
+              }}
+            />
+            <div className="flex gap-3">
+              <button
+                onClick={handleSaveComparison}
+                disabled={!comparisonName.trim()}
+                className="flex-1 py-2 rounded-xl border border-gold-400/30 bg-gold-400/5 text-gold-400 text-sm font-medium hover:bg-gold-400/10 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+              >
+                Save Comparison
+              </button>
+              <button
+                onClick={() => {
+                  setShowNameDialog(false);
+                  setComparisonName("");
+                }}
+                className="flex-1 py-2 rounded-xl border border-ink-500/50 bg-ink-600/30 text-ink-300 text-sm hover:border-red-400/50 hover:text-red-400 hover:bg-red-400/5 transition-all font-medium"
+              >
+                Cancel
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Footer */}
       <footer className="border-t border-ink-600/30 mt-4 py-4 text-center">

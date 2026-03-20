@@ -407,7 +407,7 @@ export default function HappinessPredictor() {
                 World Happiness Predictor
               </h1>
               <p className="text-xs text-ink-300 mt-0.5">
-                ML-powered score estimation · 2017 dataset
+                ML-powered score estimation · dataset
               </p>
             </div>
           </div>
@@ -687,7 +687,7 @@ export default function HappinessPredictor() {
           >
             sklearn-model-happy-prediction
           </a>{" "}
-          · World Happiness Report 2017 Dataset
+          · World Happiness Report Dataset
         </p>
       </footer>
     </main>

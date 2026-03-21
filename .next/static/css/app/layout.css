@@ -641,6 +641,9 @@ video {
 .w-full{
   width: 100%;
 }
+.min-w-0{
+  min-width: 0px;
+}
 .max-w-7xl{
   max-width: 80rem;
 }
@@ -712,6 +715,9 @@ video {
 .justify-between{
   justify-content: space-between;
 }
+.gap-1{
+  gap: 0.25rem;
+}
 .gap-2{
   gap: 0.5rem;
 }
@@ -720,9 +726,6 @@ video {
 }
 .gap-6{
   gap: 1.5rem;
-}
-.gap-1{
-  gap: 0.25rem;
 }
 .space-y-1 > :not([hidden]) ~ :not([hidden]){
   --tw-space-y-reverse: 0;
@@ -783,6 +786,10 @@ video {
 .border-ink-500\/50{
   border-color: rgb(58 58 80 / 0.5);
 }
+.border-ink-600{
+  --tw-border-opacity: 1;
+  border-color: rgb(37 37 51 / var(--tw-border-opacity, 1));
+}
 .border-ink-600\/30{
   border-color: rgb(37 37 51 / 0.3);
 }
@@ -792,9 +799,8 @@ video {
 .border-red-500\/30{
   border-color: rgb(239 68 68 / 0.3);
 }
-.border-ink-600{
-  --tw-border-opacity: 1;
-  border-color: rgb(37 37 51 / var(--tw-border-opacity, 1));
+.bg-black\/50{
+  background-color: rgb(0 0 0 / 0.5);
 }
 .bg-gold-400{
   --tw-bg-opacity: 1;
@@ -823,6 +829,10 @@ video {
 .bg-ink-600\/50{
   background-color: rgb(37 37 51 / 0.5);
 }
+.bg-ink-700{
+  --tw-bg-opacity: 1;
+  background-color: rgb(26 26 36 / var(--tw-bg-opacity, 1));
+}
 .bg-ink-700\/60{
   background-color: rgb(26 26 36 / 0.6);
 }
@@ -836,21 +846,14 @@ video {
 .bg-red-500\/10{
   background-color: rgb(239 68 68 / 0.1);
 }
-.bg-black\/50{
-  background-color: rgb(0 0 0 / 0.5);
-}
-.bg-ink-700{
-  --tw-bg-opacity: 1;
-  background-color: rgb(26 26 36 / var(--tw-bg-opacity, 1));
-}
 .p-3{
   padding: 0.75rem;
 }
-.p-5{
-  padding: 1.25rem;
-}
 .p-4{
   padding: 1rem;
+}
+.p-5{
+  padding: 1.25rem;
 }
 .p-6{
   padding: 1.5rem;
@@ -1142,11 +1145,11 @@ select option:checked {
 .last\:border-0:last-child{
   border-width: 0px;
 }
-.hover\:border-red-400\/50:hover{
-  border-color: rgb(248 113 113 / 0.5);
-}
 .hover\:border-gold-400\/30:hover{
   border-color: rgb(245 200 66 / 0.3);
+}
+.hover\:border-red-400\/50:hover{
+  border-color: rgb(248 113 113 / 0.5);
 }
 .hover\:bg-gold-400\/10:hover{
   background-color: rgb(245 200 66 / 0.1);
@@ -1187,6 +1190,14 @@ select option:checked {
 
   .sm\:block{
     display: block;
+  }
+
+  .sm\:w-auto{
+    width: auto;
+  }
+
+  .sm\:flex-row{
+    flex-direction: row;
   }
 
   .sm\:px-6{

@@ -493,11 +493,11 @@ export default function HappinessPredictor() {
               </span>
               Country Preset
             </h2>
-            <div className="flex gap-3">
+            <div className="flex flex-col sm:flex-row gap-3">
               <select
                 value={selectedCountry}
                 onChange={(e) => handleCountryChange(e.target.value)}
-                className="flex-1 bg-ink-600/50 border border-ink-500/50 rounded-xl px-4 py-3 text-sm text-gray-200 font-body focus:outline-none focus:border-gold-400/60 focus:ring-1 focus:ring-gold-400/30 transition-all"
+                className="flex-1 bg-ink-600/50 border border-ink-500/50 rounded-xl px-4 py-3 text-sm text-gray-200 font-body focus:outline-none focus:border-gold-400/60 focus:ring-1 focus:ring-gold-400/30 transition-all min-w-0"
               >
                 <option value="">— Select a country —</option>
                 {countries.map((c) => (
@@ -508,7 +508,7 @@ export default function HappinessPredictor() {
               </select>
               <button
                 onClick={handleReset}
-                className="px-4 py-3 rounded-xl border border-ink-500/50 bg-ink-600/30 text-ink-300 text-sm hover:border-red-400/50 hover:text-red-400 hover:bg-red-400/5 transition-all font-medium"
+                className="px-4 py-3 rounded-xl border border-ink-500/50 bg-ink-600/30 text-ink-300 text-sm hover:border-red-400/50 hover:text-red-400 hover:bg-red-400/5 transition-all font-medium sm:w-auto w-full"
               >
                 Clear
               </button>
